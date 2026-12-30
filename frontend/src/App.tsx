@@ -1,18 +1,23 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react'
 
-import ArticleForm from './components/ArticleForm';
-import ArticleList from './components/ArticleList';
+import ArticleForm from './components/ArticleForm'
+import ArticleList from './components/ArticleList'
 
-import { createArticle, getArticles } from './api';
-import type { Article, CreateArticle } from './types';
+import { createArticle, getArticles } from './api'
+import type { Article, CreateArticle } from './types'
 
 export default function App() {
-  const [articles, setArticles] = useState<Article[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState('');
+  const [articles, setArticles] = useState<Article[]>([])
+  const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState('')
+  const [isListOpen, setIsListOpen] = useState(false)
+
+  function listOpen(){
+    setIsListOpen(value => !value)
+  }
 
   useEffect(() => {
-    const controller = new AbortController();
+    const controller = new AbortController()
 
     getArticles(controller.signal)
       .then(setArticles)
@@ -22,25 +27,25 @@ export default function App() {
             error instanceof Error
               ? error.message
               : 'Ошибка загрузки.'
-          );
+          )
         }
       })
       .finally(() => {
         if (!controller.signal.aborted) {
-          setLoading(false);
+          setLoading(false)
         }
-      });
+      })
 
-    return () => controller.abort();
-  }, []);
+    return () => controller.abort()
+  }, [])
 
   async function handleCreate(input: CreateArticle) {
-    const created = await createArticle(input);
+    const created = await createArticle(input)
 
     setArticles((previous) => [
       ...previous,
       created,
-    ]);
+    ])
   }
 
   return (
@@ -57,6 +62,9 @@ export default function App() {
 
       <section className="panel">
         <h2>Список статей</h2>
+        <button type='button' onClick={listOpen}>
+          {isListOpen ? 'Свернуть список статей' : 'Развернуть список статей'}
+        </button>
 
         {loading && (
           <p className="empty" role="status">
@@ -71,10 +79,10 @@ export default function App() {
           </p>
         )}
 
-        {!loading && !loadError && (
+        {!loading && !loadError && isListOpen && (
           <ArticleList articles={articles} />
         )}
       </section>
     </main>
-  );
+  )
 }
